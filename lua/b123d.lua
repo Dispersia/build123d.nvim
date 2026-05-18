@@ -2,6 +2,7 @@ local M = {}
 
 local config = {
   cmd = "b123d-server",
+  open_cmd = "kde-open",
   default_args = {},
   split = "botright",
   height = 15,
@@ -61,7 +62,7 @@ local function try_open_url(data)
     local url = line:match("(https?://%S+)")
     if url then
       state.opened_url = true
-      vim.ui.open(url)
+      vim.fn.jobstart({ config.open_cmd, url }, { detach = true })
       return
     end
   end
@@ -121,6 +122,7 @@ function M.start(entrypoint, extra_args)
   })
 
   state.job_id = vim.fn.jobstart(cmd, {
+    env = { PYTHONUNBUFFERED = "1" },
     on_stdout = on_output,
     on_stderr = on_output,
     on_exit = on_exit,

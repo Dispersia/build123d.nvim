@@ -1,11 +1,21 @@
 vim.api.nvim_create_user_command("B123dStart", function(opts)
   local entrypoint = opts.fargs[1]
-  local extra_args = { unpack(opts.fargs, 2) }
+  local extra_args = {}
+  if entrypoint then
+    extra_args = { unpack(opts.fargs, 2) }
+  else
+    local file = vim.api.nvim_buf_get_name(0)
+    if file == "" or not file:match("%.py$") then
+      vim.notify("Current buffer is not a .py file — pass a file explicitly", vim.log.levels.ERROR)
+      return
+    end
+    entrypoint = file
+  end
   require("b123d").start(entrypoint, extra_args)
 end, {
-  nargs = "+",
+  nargs = "*",
   complete = "file",
-  desc = "Start b123d-server with the given entrypoint",
+  desc = "Start b123d-server (defaults to current .py file)",
 })
 
 vim.api.nvim_create_user_command("B123dStop", function()
