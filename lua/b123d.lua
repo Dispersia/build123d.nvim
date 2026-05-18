@@ -15,6 +15,7 @@ local state = {
   win = nil,
   stopping = false,
   restarting = false,
+  opened_url = false,
 }
 
 function M.setup(opts)
@@ -52,8 +53,23 @@ local function append_output(data)
   scroll_to_bottom()
 end
 
+local function try_open_url(data)
+  if state.opened_url then
+    return
+  end
+  for _, line in ipairs(data) do
+    local url = line:match("(https?://%S+)")
+    if url then
+      state.opened_url = true
+      vim.ui.open(url)
+      return
+    end
+  end
+end
+
 local function on_output(_, data)
   vim.schedule(function()
+    try_open_url(data)
     append_output(data)
   end)
 end
@@ -92,6 +108,7 @@ function M.start(entrypoint, extra_args)
 
   state.entrypoint = entrypoint
   state.extra_args = extra_args or {}
+  state.opened_url = false
 
   local cmd = { config.cmd, entrypoint }
   vim.list_extend(cmd, config.default_args)
