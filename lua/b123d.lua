@@ -68,9 +68,21 @@ local function try_open_url(data)
   end
 end
 
-local function on_output(_, data)
+local function on_stdout(_, data)
   vim.schedule(function()
     try_open_url(data)
+    for _, line in ipairs(data) do
+      local msg = line:match("^ERROR:(.+)")
+      if msg then
+        vim.notify("b123d: " .. msg, vim.log.levels.ERROR)
+      end
+    end
+    append_output(data)
+  end)
+end
+
+local function on_stderr(_, data)
+  vim.schedule(function()
     append_output(data)
   end)
 end
@@ -123,8 +135,8 @@ function M.start(entrypoint, extra_args)
 
   state.job_id = vim.fn.jobstart(cmd, {
     env = { PYTHONUNBUFFERED = "1" },
-    on_stdout = on_output,
-    on_stderr = on_output,
+    on_stdout = on_stdout,
+    on_stderr = on_stderr,
     on_exit = on_exit,
   })
 
